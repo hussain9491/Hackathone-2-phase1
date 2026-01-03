@@ -1,55 +1,168 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Todo CRUD Console Application Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Simplicity Over Cleverness
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The simplest solution that meets requirements is preferred. Complexity must be justified by demonstrated need.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- **Rule**: Avoid over-engineering with frameworks, abstractions, or patterns not required by the spec
+- **Rule**: Prefer flat structure over deep nesting
+- **Rule**: Single-file modules are acceptable for small features
+- **Rationale**: Reduces maintenance burden and learning curve
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Testability
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+All code must be testable. Hidden dependencies and untestable paths are defects.
 
-### [PRINCIPLE_6_NAME]
+- **Rule**: Pure functions preferred for business logic
+- **Rule**: Dependencies must be injectable for testing
+- **Rule**: I/O operations must be isolated for mocking
+- **Rationale**: Enables confident refactoring and regression prevention
 
+### III. User-Friendly Error Handling
 
-[PRINCIPLE__DESCRIPTION]
+Users are humans. Error messages must be actionable and non-technical.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- **Rule**: Never expose stack traces to end users
+- **Rule**: Error messages must explain what went wrong and what to do next
+- **Rule**: Graceful degradation - app continues after recoverable errors
+- **Rationale**: Creates positive user experience, especially for beginners
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Single Responsibility
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Each module, function, and class has one clearly defined purpose.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- **Rule**: Functions do one thing well (typically <20 lines)
+- **Rule**: Modules have focused responsibility (CLI vs Business Logic vs Models)
+- **Rule**: Avoid god functions that handle multiple concerns
+- **Rationale**: Improves readability, maintainability, and testability
+
+### V. Progressive Disclosure
+
+Complexity is introduced only when simpler approaches are insufficient.
+
+- **Rule**: Start with simplest approach (if-elif, flat dict, etc.)
+- **Rule**: Refactor to patterns only when complexity demands it
+- **Rule**: Document complexity decisions in ADRs
+- **Rationale**: Prevents premature abstraction and over-engineering
+
+## Code Quality Standards
+
+### Naming Conventions
+
+| Element | Convention | Example |
+|---------|------------|---------|
+| Modules | lowercase with underscores | `task_manager.py` |
+| Functions | snake_case | `add_task()` |
+| Constants | UPPER_SNAKE_CASE | `MAX_TASK_LENGTH` |
+| Classes | PascalCase | Not used in Phase I |
+| Variables | snake_case | `task_list` |
+
+### Documentation
+
+- **Modules**: Docstring explaining purpose and usage
+- **Functions**: Docstring with Args, Returns, and any exceptions
+- **Complex logic**: Inline comments explaining "why", not "what"
+- **Type hints**: Required for function signatures
+
+### Error Handling
+
+```python
+# DO: User-friendly error messages
+if not task_id:
+    print("Error: Task ID is required. Usage: complete <id>")
+
+# DON'T: Expose technical details
+if task_id is None:
+    raise ValueError("NullPointerException in task_manager.py:42")
+```
+
+## Testing Standards
+
+### Test Requirements
+
+| Requirement | Target |
+|-------------|--------|
+| Unit test coverage | >= 80% for task_manager |
+| CLI integration tests | Core workflows only |
+| Edge case coverage | All identified edge cases |
+
+### Test Naming
+
+```python
+# DO: Descriptive test names
+def test_add_task_creates_new_task_with_auto_incremented_id():
+    ...
+
+# DON'T: Vague test names
+def test_add():
+    ...
+```
+
+### Test Isolation
+
+- Each test must be independent
+- Tests must not depend on execution order
+- Tests must clean up state after completion
+
+## Git & Commit Standards
+
+### Commit Messages
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
+
+### Branch Naming
+
+```
+<type>/<feature-name>
+```
+
+Examples:
+- `feature/todo-crud`
+- `fix/complete-task-error`
+- `docs/update-quickstart`
+
+## Review Checklist
+
+### Before Merge
+
+- [ ] All tests pass
+- [ ] Code follows naming conventions
+- [ ] Functions have docstrings
+- [ ] Error messages are user-friendly
+- [ ] No TODO comments left (or documented in ADRs)
+- [ ] Documentation updated
+
+### Architecture Review
+
+- [ ] Simplicity principle not violated
+- [ ] Single responsibility maintained
+- [ ] No premature optimization
+- [ ] Dependencies are explicit
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Procedure
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+1. Propose change in writing (document the problem)
+2. Identify affected artifacts (spec, plan, tasks, code)
+3. Create ADR for architectural changes
+4. Update constitution version following semver
+5. Amend all affected artifacts
+
+### Versioning Policy
+
+- **MAJOR**: Principle removal or redefinition
+- **MINOR**: New principle added or significant expansion
+- **PATCH**: Wording clarification, typo fixes
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-03 | **Last Amended**: 2026-01-03
